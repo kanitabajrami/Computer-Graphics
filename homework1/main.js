@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#efe0cb');
+scene.background = new THREE.Color('#b8c4c8');
 
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 1000);
 camera.position.set(7, 6, 10);
@@ -27,10 +27,6 @@ sun.shadow.camera.right = sun.shadow.camera.top = 8;
 sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
-const lampLight = new THREE.PointLight('#ffb45e', 12, 6);
-lampLight.position.set(-3.2, 2.8, -2.7);
-scene.add(lampLight);
-
 function addBox(width, height, depth, color, x, y, z) {
   const geometry = new THREE.BoxGeometry(width, height, depth);
   const material = new THREE.MeshStandardMaterial({ color });
@@ -40,21 +36,33 @@ function addBox(width, height, depth, color, x, y, z) {
   scene.add(mesh);
   return mesh;
 }
-addBox(8, 0.2, 7, '#d09e6c', 0, -0.1, 0);        // floor
-addBox(8, 4.2, 0.2, '#9db5a6', 0, 1.9, -3.6);    // back wall
-addBox(0.2, 4.2, 7.2, '#9db5a6', -4.1, 1.9, -0.1); // left wall
+const floor = addBox(8, 0.2, 7, 'white', 0, -0.1, 0);
+const floorTexture = new THREE.TextureLoader().load('textures/weathered_brown_planks_diff_1k.jpg');
+floorTexture.colorSpace = THREE.SRGBColorSpace;
+floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
+floorTexture.repeat.set(4, 3);
+floor.material.map = floorTexture;
 
-addBox(0.1, 2, 2.6, 'white', -3.97, 2.4, 0.8);
-const glass = addBox(0.1, 1.8, 2.4, '#a9dcf0', -3.95, 2.4, 0.8);
-glass.material.emissive.set('#8fc4d8'); // bright, like daylight outside
-addBox(0.1, 1.8, 0.08, 'white', -3.93, 2.4, 0.8);
-addBox(0.1, 0.08, 2.4, 'white', -3.93, 2.4, 0.8);
+addBox(8, 4.2, 0.2, '#979591', 0, 1.9, -3.6);      // back wall
+addBox(0.2, 4.2, 7.2, '#979591', -4.1, 1.9, -0.1); // left wall
+
+// Wood panels with a thin rail on top
+addBox(8, 0.9, 0.05, '#3e3732', 0, 0.45, -3.48);
+addBox(0.05, 0.9, 7, '#3e3732', -3.98, 0.45, 0);
+addBox(8, 0.08, 0.1, '#5d4635', 0, 0.92, -3.46);
+addBox(0.1, 0.08, 7, '#5d4635', -3.96, 0.92, 0);
+
+addBox(0.1, 2, 2.6, '#5d4635', -3.97, 2.4, 0.8);
+const glass = addBox(0.1, 1.8, 2.4, '#c9d6d3', -3.95, 2.4, 0.8);
+glass.material.emissive.set('#8a8f85');
+addBox(0.1, 1.8, 0.08, '#5d4635', -3.93, 2.4, 0.8);
+addBox(0.1, 0.08, 2.4, '#5d4635', -3.93, 2.4, 0.8);
 
 // Loads a model and sets its scale, position and rotation
 const loader = new GLTFLoader();
 
 function addModel(name, scale, x, y, z, rotationY = 0) {
-  loader.load(`models/${name}.gltf`, (gltf) => {
+  loader.load(`models/${name}/${name}_1k.gltf`, (gltf) => {
     const model = gltf.scene;
     model.scale.set(scale, scale, scale);
     model.position.set(x, y, z);
@@ -67,21 +75,19 @@ function addModel(name, scale, x, y, z, rotationY = 0) {
   });
 }
 
-// Table, with a cactus on top (the table is 1.2 high)
-addModel('table_medium_long', 1.2, 0, 0, 0);
-addModel('cactus_small_B', 1, 0, 1.2, 0);
+addModel('small_wooden_table_01', 2.1, 0, 0, 0);
+addModel('antique_ceramic_vase_01', 1, 0, 1.1, 0);
 
-// 6 chairs: the model faces +Z, so each one is rotated towards the table
-addModel('chair_B', 1.4, -0.9, 0, -1.5, 0);            // back
-addModel('chair_B', 1.4, 0.9, 0, -1.5, 0);
-addModel('chair_B', 1.4, -0.9, 0, 1.5, Math.PI);       // front
-addModel('chair_B', 1.4, 0.9, 0, 1.5, Math.PI);
-addModel('chair_B', 1.4, -2.1, 0, 0, Math.PI / 2);     // left
-addModel('chair_B', 1.4, 2.1, 0, 0, -Math.PI / 2);     // right
+addModel('modern_arm_chair_01', 1.25, -0.7, 0, -1.05, 0);          // back
+addModel('modern_arm_chair_01', 1.25, 0.7, 0, -1.05, 0);
+addModel('modern_arm_chair_01', 1.25, -0.7, 0, 1.05, Math.PI);     // front
+addModel('modern_arm_chair_01', 1.25, 0.7, 0, 1.05, Math.PI);
+addModel('modern_arm_chair_01', 1.25, -1.85, 0, 0, Math.PI / 2);   // left
+addModel('modern_arm_chair_01', 1.25, 1.85, 0, 0, -Math.PI / 2);   // right
 
-addModel('lamp_standing', 1.3, -3.2, 0, -2.7);
-
-addModel('cabinet_medium', 1.2, 2.2, 0, -2.85);
+// Dresser
+addModel('steel_frame_shelves_03', 1.25, 2, 0, -3);
+addModel('potted_plant_02', 0.8, 1.4, 1.65, -2.9);
 
 function animate() {
   requestAnimationFrame(animate);
